@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAP STUDIO | Creative Intelligence</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e5e5e5;
+            --accent: #ffffff;
+            --m-ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.2;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.3s var(--m-ease);
+        }
+
+        /* Layout Architecture */
+        main {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        section {
+            position: relative;
+            min-height: 100vh;
+            padding: 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .line {
+            overflow: hidden;
+            display: block;
+        }
+
+        .char {
+            display: inline-block;
+            transform: translateY(100%);
+            transition: transform 0.8s var(--m-ease);
+        }
+
+        .reveal .char {
+            transform: translateY(0);
+        }
+
+        /* Hero / Introduction */
+        #intro {
+            height: 160vh;
+            align-items: flex-start;
+        }
+
+        .studio-mark {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 12vw, 15rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+            line-height: 0.85;
+            margin-bottom: 2rem;
+        }
+
+        .glitch-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Services / System */
+        #system {
+            background: #000;
+            padding-top: 20vh;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(12, 1-fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .service-card {
+            grid-column: span 6;
+            border-top: 1px solid #333;
+            padding: 40px 0;
+            transition: all 0.6s var(--m-ease);
+            position: relative;
+        }
+
+        .service-card:hover {
+            border-top-color: var(--accent);
+            padding-left: 20px;
+        }
+
+        .service-card h3 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            max-width: 400px;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            transform: translateY(10px);
+            transition: all 0.4s var(--m-ease);
+        }
+
+        .service-card:hover p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Philosophy / Morphing Text */
+        #philosophy {
+            height: 200vh;
+            justify-content: flex-start;
+            perspective: 1000px;
+        }
+
+        .sticky-wrap {
+            position: sticky;
+            top: 20vh;
+        }
+
+        .large-text {
+            font-size: 4vw;
+            max-width: 80%;
+            font-weight: 300;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        /* Contact / Inevitability */
+        #contact {
+            height: 100vh;
+            background: #fff;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: clip-path 1s var(--m-ease);
+        }
+
+        .cta-box h2 {
+            font-size: 6vw;
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .email-link {
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: #000;
+            border: 1px solid #000;
+            padding: 20px 60px;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            transition: color 0.4s var(--m-ease);
+        }
+
+        .email-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            transform: translateY(100%);
+            transition: transform 0.4s var(--m-ease);
+            z-index: -1;
+        }
+
+        .email-link:hover {
+            color: #fff;
+        }
+
+        .email-link:hover::before {
+            transform: translateY(0);
+        }
+
+        /* Utility */
+        .v-spacer { height: 30vh; }
+        
+        @media (max-width: 768px) {
+            .service-card { grid-column: span 12; }
+            .large-text { font-size: 1.5rem; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div class="studio-mark">CAP STUDIO &copy; 2026</div>
+
+    <main>
+        <section id="intro">
+            <h1 class="reveal">
+                <span class="line"><span class="char">CREATIVE</span></span>
+                <span class="line"><span class="char">INTELLIGENCE</span></span>
+                <span class="line"><span class="char">HUB.</span></span>
+            </h1>
+            <div class="v-spacer"></div>
+            <p style="max-width: 500px; margin-left: auto;" class="reveal">
+                <span class="line"><span class="char">Operating as a 360° workshop, we employ</span></span>
+                <span class="line"><span class="char">a free-form methodology that delivers</span></span>
+                <span class="line"><span class="char">dedicated, tailor-made support.</span></span>
+            </p>
+        </section>
+
+        <section id="system">
+            <div class="grid-container">
+                <div class="service-card">
+                    <h3>Atelier</h3>
+                    <p>Bespoke creative workshop combining traditional craftsmanship with cutting-edge innovation.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Maturation</h3>
+                    <p>Strategic evolution of brand identity and positioning to achieve market dominance.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Bridge360</h3>
+                    <p>Holistic 360-degree brand connectivity across all touchpoints and channels.</p>
+                </div>
+                <div class="service-card">
+                    <h3>Intelligence</h3>
+                    <p>Data-driven strategic planning with predictive market intelligence.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="philosophy">
+            <div class="sticky-wrap">
+                <p class="large-text" id="morph-text">
+                    Find your world. <br>
+                    <span class="highlight">Speak to your world.</span> <br>
+                    Make products to fill that world.
+                </p>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="cta-box">
+                <h2>Project Inquiry</h2>
+                <p style="margin-bottom: 3rem; opacity: 0.6;">Limited availability for 2026/27 global partnerships.</p>
+                <a href="mailto:hello@capstudio.com" class="email-link">ESTABLISH CONTACT</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Cursor Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Intersection Observer for Reveal
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('reveal');
+                    if(entry.target.id === 'contact') {
+                        document.body.style.backgroundColor = '#fff';
+                    }
+                } else {
+                    if(entry.target.id === 'contact') {
+                        document.body.style.backgroundColor = '#0a0a0a';
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section, h1, p').forEach(el => observer.observe(el));
+
+        // Scroll-Driven Transformations
+        const morphText = document.getElementById('morph-text');
+        const philosophySection = document.getElementById('philosophy');
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = window.scrollY / (document.body.offsetHeight - window.innerHeight);
+            
+            // 1. Kinetic Typography Shift
+            const chars = document.querySelectorAll('.char');
+            chars.forEach((char, i) => {
+                const speed = 0.05 * i;
+                char.style.transform = `translateY(${(scrollPercent * 100) * speed}px)`;
+            });
+
+            // 2. Philosophy Morphing
+            const philRect = philosophySection.getBoundingClientRect();
+            if (philRect.top < window.innerHeight && philRect.bottom > 0) {
+                const pRatio = Math.abs(philRect.top) / philRect.height;
+                morphText.style.transform = `skewX(${pRatio * 20}deg) translateZ(${pRatio * 100}px)`;
+                morphText.style.opacity = 1 - (pRatio * 1.5);
+            }
+        });
+
+        // Split text animation initialization
+        document.querySelectorAll('.char').forEach((char, i) => {
+            char.style.transitionDelay = `${i * 0.03}s`;
+        });
+
+        // Smooth weight simulation
+        let currentY = 0;
+        let targetY = 0;
+        const ease = 0.075;
+
+        function smoothScroll() {
+            currentY += (targetY - currentY) * ease;
+            // Implementation of virtual scroll would go here for higher precision
+            requestAnimationFrame(smoothScroll);
+        }
+        
+        // Final polish - remove scrollbar noise but keep functionality
+        document.body.style.scrollbarWidth = 'none';
+    </script>
+</body>
+</html>
